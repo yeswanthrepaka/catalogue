@@ -53,7 +53,7 @@ pipeline {
             echo "Pipeline success"
         }
         failure {
-            scho "Pipeline failure"
+            echo "Pipeline failure"
         }
     }
 }
