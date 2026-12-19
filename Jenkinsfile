@@ -4,12 +4,36 @@ pipeline {
             label 'ROBOSHOP'
         }
     }
+    environment {
+        appVersion = ""
+    }
+    options {
+        timeout(time: 5, unit: 'MINUTES')
+    }
     stages {
-        stage('Build') {
+        stage('Read Version') {
+            steps {
+                script {
+                    def packageJson = readJSON file: 'package.json'
+                    appVersion = packageJson.version
+                    echo "Building from ${appVersion}"
+                }
+            }
+        }
+        stage('Downloading Dependencies') {
             steps {
                 script {
                     sh """
-                        echo "Building"
+                        npm install
+                    """
+                }
+            }
+        }
+        stage('Building Image') {
+            steps {
+                script {
+                    sh """
+                        docker build -t catalogue:$appVersion .
                     """
                 }
             }
