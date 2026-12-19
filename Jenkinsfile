@@ -33,11 +33,13 @@ pipeline {
         stage('Building Image') {
             steps {
                 script {
-                    sh """
-                        aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin 402079574041.dkr.ecr.us-east-1.amazonaws.com
-                        docker build -t ${acc_id}.dkr.ecr.us-east-1.amazonaws.com/roboshop/catalogue:${appVersion} .
-                        docker push ${acc_id}.dkr.ecr.us-east-1.amazonaws.com/roboshop/catalogue:${appVersion}
-                    """
+                    withAWS(credentials: 'aws-creds', region: "us-east-1") {
+                        sh """
+                            aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin 402079574041.dkr.ecr.us-east-1.amazonaws.com
+                            docker build -t ${acc_id}.dkr.ecr.us-east-1.amazonaws.com/roboshop/catalogue:${appVersion} .
+                            docker push ${acc_id}.dkr.ecr.us-east-1.amazonaws.com/roboshop/catalogue:${appVersion}
+                        """
+                    }
                 }
             }
         }
